@@ -27,7 +27,7 @@ export function WeeklyStreak({ studentId }: { studentId: string }) {
     refetch,
   } = useGetAttendanceStreak(studentId);
   const [isRefetching, setIsRefetching] = useState(false);
-
+  console.log(weeklyData);
   // Format date for display
   const formatDateRange = (startDate: string, endDate: string) => {
     try {

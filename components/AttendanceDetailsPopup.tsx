@@ -76,9 +76,9 @@ export default function AttendanceDetailsPopup({
                 <h3 className="text-gray-400 mb-1 text-sm">Status</h3>
                 <Badge
                   variant={
-                    attendance.status === "approved"
+                    attendance.status === "Approved"
                       ? "default"
-                      : attendance.status === "pending"
+                      : attendance.status === "Pending"
                       ? "secondary"
                       : "destructive"
                   }
