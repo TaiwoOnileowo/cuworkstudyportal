@@ -1,0 +1,15 @@
+import { addDays, format } from "date-fns";
+export const generateAttendanceDates = (
+  startDate: Date = new Date(2025, 3, 24)
+) => {
+  return (week: number) => {
+    // Calculate the start date for the given week
+    const weekStart = addDays(startDate, (week - 1) * 7);
+    const weekEnd = addDays(weekStart, 5); // 5 days after start date
+
+    return {
+      weekStart: format(weekStart, "dd/MM/yyyy"),
+      weekEnd: format(weekEnd, "dd/MM/yyyy"),
+    };
+  };
+};
