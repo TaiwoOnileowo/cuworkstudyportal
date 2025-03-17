@@ -1,4 +1,5 @@
 import SignInForm from "@/components/sign-in-form";
+import { Suspense } from "react";
 
 export default function Home() {
   return (
@@ -19,7 +20,9 @@ export default function Home() {
         </h1>
       </div>
       <div className="w-full md:w-1/2 flex items-center justify-center py-10 md:py-0">
-        <SignInForm />
+        <Suspense fallback={<div>Loading...</div>}>
+          <SignInForm />
+        </Suspense>
       </div>
     </main>
   );

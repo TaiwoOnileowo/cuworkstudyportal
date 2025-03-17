@@ -1,8 +1,9 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { ZodError } from "zod";
-import { getUserFromDb } from "./lib/actions/user.action";
 import { signInSchema } from "./lib/validations/signin";
+// Import the client version instead of the direct Airtable version
+import { getUserFromDb } from "./lib/airtable-client";
 
 declare module "next-auth" {
   interface Session {
@@ -22,6 +23,7 @@ declare module "next-auth" {
     recordId?: string;
   }
 }
+
 export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: [
     Credentials({
@@ -40,7 +42,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           const { email, password } = await signInSchema.parseAsync(
             credentials
           );
+
           user = await getUserFromDb(email, password);
+
           if (!user) {
             throw new Error("Invalid email or password");
           }
@@ -57,7 +61,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       },
     }),
   ],
-
   debug: true,
   callbacks: {
     async jwt({ token, user }) {

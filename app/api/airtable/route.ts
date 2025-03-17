@@ -1,0 +1,165 @@
+import Airtable from "airtable";
+import { NextResponse } from "next/server";
+
+// Initialize Airtable (in Node.js environment)
+const airtable = new Airtable({
+  apiKey: process.env.AIRTABLE_API_KEY || "",
+});
+
+const base = airtable.base(process.env.AIRTABLE_BASE_ID || "");
+
+export async function POST(request: Request) {
+  try {
+    const body = await request.json();
+    const { action, data } = body;
+    console.log(action, data);
+    switch (action) {
+      case "getUserFromDb":
+        const { email, password } = data;
+        const user = await getUserFromDb(email, password);
+        return NextResponse.json({ user });
+
+      case "fetchProfileData":
+        const { studentId } = data;
+        const profileData = await fetchProfileData(studentId);
+        return NextResponse.json({ profileData });
+
+      case "changeAccountNumber":
+        const { applicationId, accountNumber } = data;
+        await changeAccountNumber(applicationId, accountNumber);
+        return NextResponse.json({ success: true });
+
+      case "returnHasAccountNumber":
+        const { id } = data;
+        const hasAccountNumber = await returnHasAccountNumber(id);
+        return NextResponse.json({ hasAccountNumber });
+
+      default:
+        return NextResponse.json({ error: "Invalid action" }, { status: 400 });
+    }
+  } catch (error) {
+    console.error("Airtable API error:", error);
+    return NextResponse.json({ error: String(error) }, { status: 500 });
+  }
+}
+
+// Implementations of your functions
+async function getUserFromDb(email: string, password: string) {
+  return new Promise((resolve, reject) => {
+    base("Students")
+      .select({
+        filterByFormula: `AND({Email} = "${email}")`,
+        maxRecords: 1,
+      })
+      .firstPage((err, records) => {
+        if (err) {
+          reject(err);
+          return;
+        }
+        if (!records || records.length === 0) {
+          resolve(null);
+          return;
+        }
+        const record = records[0];
+        const isMatch = record.get("Password") === password;
+        if (!isMatch) {
+          resolve(null);
+          return;
+        }
+        const user = {
+          id: record.get("ID") as string,
+          recordId: record.id,
+          email: record.get("Email") as string,
+          name: record.get("Student Name") as string,
+        };
+        resolve(user);
+      });
+  });
+}
+
+// Implement the other functions similarly
+async function fetchProfileData(studentId: string) {
+  return new Promise((resolve, reject) => {
+    base("Students")
+      .select({
+        filterByFormula: `{ID} = "${studentId}"`,
+        maxRecords: 1,
+      })
+      .firstPage((err, records) => {
+        if (err) {
+          reject(err);
+          return;
+        }
+        if (!records || records.length === 0) {
+          reject(new Error("Student not found"));
+          return;
+        }
+        const record = records[0];
+        const studentData = {
+          id: record.get("ID") as string,
+          matricNumber: record.get("Matric Number") as string,
+          fullName: record.get("Student Name") as string,
+          accountNumber: record.get("Account Number") as string,
+          bankName: record.get("Bank Name") as string,
+          placementOffice: record.get("Placement Office") as string,
+          applicationId: Array.isArray(record.get("Application"))
+            ? (record.get("Application") as string[])[0]
+            : "",
+        };
+        resolve(studentData);
+      });
+  });
+}
+
+async function changeAccountNumber(
+  applicationId: string,
+  accountNumber: string
+) {
+  return new Promise<void>((resolve, reject) => {
+    if (!applicationId) {
+      reject(new Error("Invalid Application ID"));
+      return;
+    }
+    base("Applications").update(
+      [
+        {
+          id: applicationId,
+          fields: {
+            "Account Number": accountNumber,
+          },
+        },
+      ],
+      (err) => {
+        if (err) {
+          console.error("Airtable Update Error:", err);
+          reject(err);
+          return;
+        }
+        resolve();
+      }
+    );
+  });
+}
+
+async function returnHasAccountNumber(id: string) {
+  return new Promise<boolean>((resolve, reject) => {
+    base("Students")
+      .select({
+        filterByFormula: `{ID} = "${id}"`,
+        maxRecords: 1,
+      })
+      .firstPage((err, records) => {
+        if (err) {
+          reject(err);
+          return;
+        }
+        if (!records || records.length === 0) {
+          resolve(false);
+          return;
+        }
+        const record = records[0];
+        const accountNumber = record.get("Account Number") as string;
+        resolve(!!accountNumber);
+      });
+  });
+}

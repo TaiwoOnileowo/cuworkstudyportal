@@ -10,20 +10,27 @@ export async function middleware(req: NextRequest) {
     /^\/sign-in/,
     /^\/reset-password/,
     /^\/forgot-password/,
+    /^\/api\/airtable/, // Add your Airtable API route here
   ];
 
   // Check if the current path is unprotected
   const isUnprotected = unProtectedPaths.some((path) => path.test(pathname));
 
-  if (pathname.startsWith("/api/uploadthing")) {
+  if (
+    pathname.startsWith("/api/uploadthing") ||
+    pathname.startsWith("/api/airtable")
+  ) {
     return NextResponse.next();
   }
+
   // Run authentication only for protected routes
   if (!isUnprotected && pathname) {
     const session = await auth();
+    console.log(session, "session");
 
     // If no session, handle unauthorized access
     if (!session) {
+      console.log("Unauthorized access");
       if (pathname.startsWith("/api")) {
         return NextResponse.json(
           { error: "Unauthorized" },
@@ -32,7 +39,6 @@ export async function middleware(req: NextRequest) {
       }
 
       const redirectUrl = new URL("/sign-in", req.url);
-
       return NextResponse.redirect(redirectUrl);
     }
 
@@ -46,10 +52,10 @@ export async function middleware(req: NextRequest) {
   return NextResponse.next();
 }
 
-// Update the matcher to exclude service worker and manifest files
+// Update the matcher to exclude your airtable API route
 export const config = {
   matcher: [
-    "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
-    "/(api|trpc)(.*)",
+    "/((?!_next|api/airtable|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
+    "/(api(?!/airtable)|trpc)(.*)",
   ],
 };
