@@ -26,11 +26,9 @@ export async function middleware(req: NextRequest) {
   // Run authentication only for protected routes
   if (!isUnprotected && pathname) {
     const session = await auth();
-    console.log(session, "session");
 
     // If no session, handle unauthorized access
     if (!session) {
-      console.log("Unauthorized access");
       if (pathname.startsWith("/api")) {
         return NextResponse.json(
           { error: "Unauthorized" },

@@ -9,7 +9,7 @@ import QueryProvider from "./QueryProvider";
 
 export const metadata: Metadata = {
   title: "CU Work Study",
-  description: "Work Study Dashboard for Covenant University",
+  description: "Work worth doing well",
 };
 
 export default function RootLayout({

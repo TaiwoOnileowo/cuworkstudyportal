@@ -1,9 +1,21 @@
 "use client";
 import Link from "next/link";
-import { Home, Calendar, LogOut, User } from "lucide-react";
+import type React from "react";
+import { v4 as uuidv4 } from "uuid";
+
+import {
+  Home,
+  Calendar,
+  LogOut,
+  User,
+  Printer,
+  ExternalLink,
+} from "lucide-react";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
+import { Button } from "@/components/ui/button";
+import { PrintJobFile } from "@/types";
 
 // Reusable navigation item component
 const NavItem = ({
@@ -64,6 +76,66 @@ const Logo = () => (
   </div>
 );
 
+// Printeaze Promotional Widget
+const PrinteazeWidget = () => {
+  return (
+    <div className="mx-4 mb-6 overflow-hidden rounded-xl border border-pink/30 bg-gradient-to-br from-[#1a1d2c] to-[#2d2a3e] shadow-lg">
+      <div className="p-4">
+        <div className="flex items-center  mb-3">
+          <div className="relative h-8 w-24">
+            <Image
+              src="/printeaze2.svg"
+              alt="Printeaze Logo"
+              fill
+              className="object-contain"
+            />
+          </div>
+        </div>
+
+        <h3 className="text-white font-semibold mb-2">
+          Print Attendance Sheet
+        </h3>
+        <p className="text-gray-300 text-sm mb-3">
+          Get your attendance sheet printed with ease and convenience!
+        </p>
+
+        <div className="flex space-x-2">
+          <Button
+            className="w-full bg-pink hover:bg-pink/90 text-white flex items-center justify-center"
+            size="sm"
+            asChild
+          >
+            <Link
+              href={`https://t.me/printeaze_bot?start=file-wsas`}
+              target="_blank"
+              passHref
+            >
+              <Printer className="mr-1 h-4 w-4" />
+              Print Now
+            </Link>
+          </Button>
+
+          <Button
+            variant="outline"
+            size="sm"
+            asChild
+            className="border-gray-600 text-gray-300 hover:text-white hover:bg-gray-700"
+          >
+            <Link href={"https://printeaze.com/"}>
+              <ExternalLink className="h-4 w-4" />
+            </Link>
+          </Button>
+        </div>
+      </div>
+
+      {/* <div className="bg-[#232635] px-4 py-2 text-xs text-gray-400 flex items-center justify-between">
+        <span>Campus delivery available</span>
+        <span className="font-medium text-pink">20% OFF</span>
+      </div> */}
+    </div>
+  );
+};
+
 // Navigation section component
 const NavSection = ({
   items,
@@ -120,6 +192,9 @@ const Sidebar = () => {
       <nav className="flex-1 p-6">
         <NavSection items={mainNavItems} currentPath={pathname} />
       </nav>
+
+      {/* Printeaze Promotional Widget */}
+      <PrinteazeWidget />
 
       {/* Profile and Logout */}
       <div className="p-6 border-t border-gray-700">

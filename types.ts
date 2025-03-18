@@ -47,3 +47,29 @@ export type AttendanceAnalytics = {
   pendingSubmissions: number;
   nextSubmissionDate?: string;
 };
+export interface PrintJobFile {
+  name: string;
+  size: number;
+
+  url?: string | null;
+  content: Buffer | null;
+
+  spec: Spec;
+  cost: number;
+  totalPages: number;
+  type: string;
+  id?: string;
+  totalSheets: number;
+  loading?: boolean;
+}
+
+export interface Spec {
+  copies: number;
+  color: "bw" | "color";
+  paperType: string;
+  orientation: "portrait" | "landscape";
+  pages: string;
+  frontAndBack: boolean;
+  binding: boolean;
+  sizing: "fill" | "fit";
+}
