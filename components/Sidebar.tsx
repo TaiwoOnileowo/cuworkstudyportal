@@ -78,6 +78,19 @@ const Logo = () => (
 
 // Printeaze Promotional Widget
 const PrinteazeWidget = () => {
+  const handlePrintNow = () => {
+    // Trigger file download
+    const fileUrl = "/attendance-sheet.docx"; // Local file path
+    const anchor = document.createElement("a");
+    anchor.href = fileUrl;
+    anchor.download = "Work_Study_Attendance_Sheet.docx"; // Set a default name
+    anchor.click();
+
+    // Redirect to Telegram bot after a short delay
+    setTimeout(() => {
+      window.location.href = "https://t.me/printeaze_bot?start=file-wsas";
+    }, 1000);
+  };
   return (
     <div className="mx-4 mb-6 overflow-hidden rounded-xl border border-pink/30 bg-gradient-to-br from-[#1a1d2c] to-[#2d2a3e] shadow-lg">
       <div className="p-4">
@@ -103,16 +116,10 @@ const PrinteazeWidget = () => {
           <Button
             className="w-full bg-pink hover:bg-pink/90 text-white flex items-center justify-center"
             size="sm"
-            asChild
+            onClick={handlePrintNow}
           >
-            <Link
-              href={`https://t.me/printeaze_bot?start=file-wsas`}
-              target="_blank"
-              passHref
-            >
-              <Printer className="mr-1 h-4 w-4" />
-              Print Now
-            </Link>
+            <Printer className="mr-1 h-4 w-4" />
+            Print Now
           </Button>
 
           <Button
