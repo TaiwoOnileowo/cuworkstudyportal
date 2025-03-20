@@ -9,6 +9,7 @@ import { useState } from "react";
 import { toast } from "react-toastify";
 import { signInSchema } from "@/lib/validations/signin";
 import { zodResolver } from "@hookform/resolvers/zod";
+import Link from "next/link";
 
 type FormValues = z.infer<typeof signInSchema>;
 
@@ -61,10 +62,10 @@ export default function SignInForm() {
 
   return (
     <div className="w-full max-w-md px-4 sm:px-8 text-black">
-      <h1 className="text-2xl sm:text-3xl font-bold text-white mb-2">
+      <h1 className="text-2xl sm:text-3xl text-center font-bold text-white mb-2">
         Keep up the good work!
       </h1>
-      <p className="text-gray-400 mb-6 sm:mb-8">
+      <p className="text-gray-400 mb-6 sm:mb-8 text-center">
         Enter your email and password to sign in
       </p>
 
@@ -134,6 +135,12 @@ export default function SignInForm() {
           )}
         </button>
       </form>
+      <p className="mt-8 text-sm text-gray-400 text-center">
+        Don't have an account?{" "}
+        <Link href={"/sign-up"} className="text-pink hover:underline">
+          Sign up
+        </Link>
+      </p>
     </div>
   );
 }

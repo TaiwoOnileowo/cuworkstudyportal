@@ -4,6 +4,7 @@ import { signUpUser } from "@/lib/actions/user.action";
 import { signUpSchema } from "@/lib/validations/signin";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -62,10 +63,12 @@ export default function SignUpForm({
 
   return (
     <div className="w-full max-w-md px-4 sm:px-8 text-black">
-      <h1 className="text-2xl sm:text-3xl font-bold text-white mb-2">
+      <h1 className="text-2xl sm:text-3xl max-md:text-center font-bold text-white mb-2">
         The work study journey!
       </h1>
-      <p className="text-gray-400 mb-6 sm:mb-8">Create a password to begin.</p>
+      <p className="text-gray-400 mb-6 sm:mb-8 max-md:text-center">
+        Create a password to begin.
+      </p>
 
       <form
         onSubmit={handleSubmit(onSubmit)}
@@ -166,6 +169,12 @@ export default function SignUpForm({
           )}
         </button>
       </form>
+      <p className="mt-8 text-sm text-gray-400 text-center">
+        Already have an account?{" "}
+        <Link href={"/sign-in"} className="text-pink hover:underline">
+          Sign in
+        </Link>
+      </p>
     </div>
   );
 }
