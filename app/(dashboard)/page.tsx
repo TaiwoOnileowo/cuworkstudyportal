@@ -32,7 +32,6 @@ const Page = async () => {
           studentId={session.user.id!}
         />
       </div>
-      {/* Analytics Section */}
     </div>
   );
 };

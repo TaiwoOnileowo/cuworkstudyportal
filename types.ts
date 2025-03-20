@@ -8,6 +8,7 @@ export interface StudentData {
   bankName: string;
   placementOffice: string;
   applicationId: string;
+  accountName: string;
 }
 
 export interface User {

@@ -1,7 +1,7 @@
 "use server";
 import { signIn } from "@/auth";
 import {
-  changeAccountNumber as changeAccountNumberClient,
+  changeProfileDetail as changeProfileDetailClient,
   fetchProfileData as fetchProfileDataClient,
   getUserFromDb as getUserFromDbClient,
   returnHasAccountNumber as returnHasAccountNumberClient,
@@ -9,7 +9,7 @@ import {
 
 // Reexport the functions with the same interface
 export const fetchProfileData = fetchProfileDataClient;
-export const changeAccountNumber = changeAccountNumberClient;
+export const changeProfileDetail = changeProfileDetailClient;
 export const returnHasAccountNumber = returnHasAccountNumberClient;
 export const getUserFromDb = getUserFromDbClient;
 

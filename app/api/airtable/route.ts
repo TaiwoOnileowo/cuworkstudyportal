@@ -12,7 +12,6 @@ export async function POST(request: Request) {
   try {
     const body = await request.json();
     const { action, data } = body;
-    console.log(action, data);
     switch (action) {
       case "getUserFromDb":
         const { email, password } = data;
@@ -24,9 +23,10 @@ export async function POST(request: Request) {
         const profileData = await fetchProfileData(studentId);
         return NextResponse.json({ profileData });
 
-      case "changeAccountNumber":
-        const { applicationId, accountNumber } = data;
-        await changeAccountNumber(applicationId, accountNumber);
+      case "changeProfileDetail":
+        const { applicationId, newDetail, type } = data;
+        console.log("changeProfileDetail", applicationId, newDetail, type);
+        await changeProfileDetail(applicationId, newDetail, type);
         return NextResponse.json({ success: true });
 
       case "returnHasAccountNumber":
@@ -100,6 +100,7 @@ async function fetchProfileData(studentId: string) {
           matricNumber: record.get("Matric Number") as string,
           fullName: record.get("Student Name") as string,
           accountNumber: record.get("Account Number") as string,
+          accountName: record.get("Account Name") as string,
           bankName: record.get("Bank Name") as string,
           placementOffice: record.get("Placement Office") as string,
           applicationId: Array.isArray(record.get("Application"))
@@ -111,33 +112,36 @@ async function fetchProfileData(studentId: string) {
   });
 }
 
-async function changeAccountNumber(
+async function changeProfileDetail(
   applicationId: string,
-  accountNumber: string
+  newDetail: string,
+  type: "accountNumber" | "accountName"
 ) {
   return new Promise<void>((resolve, reject) => {
     if (!applicationId) {
       reject(new Error("Invalid Application ID"));
       return;
     }
-    base("Applications").update(
-      [
-        {
-          id: applicationId,
-          fields: {
-            "Account Number": accountNumber,
+    if (type === "accountNumber") {
+      base("Applications").update(
+        [
+          {
+            id: applicationId,
+            fields: {
+              "Account Number": newDetail,
+            },
           },
-        },
-      ],
-      (err) => {
-        if (err) {
-          console.error("Airtable Update Error:", err);
-          reject(err);
-          return;
+        ],
+        (err) => {
+          if (err) {
+            console.error("Airtable Update Error:", err);
+            reject(err);
+            return;
+          }
+          resolve();
         }
-        resolve();
-      }
-    );
+      );
+    }
   });
 }
 

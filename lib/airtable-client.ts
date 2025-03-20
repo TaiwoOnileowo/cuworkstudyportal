@@ -49,17 +49,19 @@ export async function fetchProfileData(
   }
 }
 
-export async function changeAccountNumber(
+export async function changeProfileDetail(
   applicationId: string,
-  accountNumber: string
+  newDetail: string,
+  type: "accountNumber" | "accountName"
 ): Promise<void> {
   try {
-    await fetchFromAirtableAPI("changeAccountNumber", {
+    await fetchFromAirtableAPI("changeProfileDetail", {
       applicationId,
-      accountNumber,
+      newDetail,
+      type,
     });
   } catch (error) {
-    console.error("changeAccountNumber error:", error);
+    console.error("changeProfileDetail error:", error);
     throw error;
   }
 }
