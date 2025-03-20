@@ -63,10 +63,10 @@ export default function SignUpForm({
 
   return (
     <div className="w-full max-w-md px-4 sm:px-8 text-black">
-      <h1 className="text-2xl sm:text-3xl max-md:text-center font-bold text-white mb-2">
+      <h1 className="text-2xl sm:text-3xl text-center font-bold text-white mb-2">
         The work study journey!
       </h1>
-      <p className="text-gray-400 mb-6 sm:mb-8 max-md:text-center">
+      <p className="text-gray-400 mb-6 sm:mb-8 text-center">
         Create a password to begin.
       </p>
 
