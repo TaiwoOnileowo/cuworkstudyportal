@@ -29,9 +29,7 @@ export default function RootLayout({
            */
           routerConfig={extractRouterConfig(ourFileRouter)}
         />
-        <QueryProvider>
-          <main>{children}</main>
-        </QueryProvider>
+        <QueryProvider>{children}</QueryProvider>
         <ToastContainer
           position="top-right"
           autoClose={2000}

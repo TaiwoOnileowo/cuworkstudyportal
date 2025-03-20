@@ -1,3 +1,4 @@
+import { comparePassword } from "@/utils/password";
 import Airtable from "airtable";
 import { NextResponse } from "next/server";
 
@@ -51,7 +52,7 @@ async function getUserFromDb(email: string, password: string) {
         filterByFormula: `AND({Email} = "${email}")`,
         maxRecords: 1,
       })
-      .firstPage((err, records) => {
+      .firstPage(async (err, records) => {
         if (err) {
           reject(err);
           return;
@@ -61,7 +62,8 @@ async function getUserFromDb(email: string, password: string) {
           return;
         }
         const record = records[0];
-        const isMatch = record.get("Password") === password;
+        const hashedPassword = record.get("Password") as string;
+        const isMatch = await comparePassword(password, hashedPassword);
         if (!isMatch) {
           resolve(null);
           return;
@@ -129,6 +131,25 @@ async function changeProfileDetail(
             id: applicationId,
             fields: {
               "Account Number": newDetail,
+            },
+          },
+        ],
+        (err) => {
+          if (err) {
+            console.error("Airtable Update Error:", err);
+            reject(err);
+            return;
+          }
+          resolve();
+        }
+      );
+    } else {
+      base("Applications").update(
+        [
+          {
+            id: applicationId,
+            fields: {
+              "Account Name": newDetail,
             },
           },
         ],

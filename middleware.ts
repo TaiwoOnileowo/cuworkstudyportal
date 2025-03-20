@@ -8,9 +8,10 @@ export async function middleware(req: NextRequest) {
   // Define unprotected routes
   const unProtectedPaths = [
     /^\/sign-in/,
+    /^\/sign-up/,
     /^\/reset-password/,
     /^\/forgot-password/,
-    /^\/api\/airtable/, // Add your Airtable API route here
+    /^\/api\/airtable/,
   ];
 
   // Check if the current path is unprotected

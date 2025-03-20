@@ -10,6 +10,7 @@ import { redirect } from "next/navigation";
 const Page = async () => {
   const session = await auth();
   if (!session) redirect("/sign-in");
+  console.log(session, "session");
   const hasAccountNumber = await returnHasAccountNumber(session?.user?.id!);
   return (
     <div className="min-h-screen text-white p-4 md:p-6 space-y-8">
