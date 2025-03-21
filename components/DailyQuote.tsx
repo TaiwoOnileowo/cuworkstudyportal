@@ -1,9 +1,23 @@
-import { Quote } from "lucide-react";
+"use client";
 import { Card } from "@/components/ui/card";
+import { approve } from "@/lib/admin.action";
+import { Quote } from "lucide-react";
+import { toast } from "react-toastify";
+import { Button } from "./ui/button";
 
 const DailyQuote = () => {
+  // const handleApprove = async () => {
+  //   try {
+  //     const fullText = await approve();
+  //     console.log(fullText);
+  //   } catch (error) {
+  //     toast.error("Failed to get Full text");
+  //     console.error(error);
+  //   }
+  // };
   return (
     <Card className="p-6 bg-[#20232e] border-none shadow-lg">
+      {/* <Button onClick={handleApprove}>Approve</Button> */}
       <div className="flex items-start gap-4">
         <Quote className="text-[#cc8899] h-10 w-10 flex-shrink-0 mt-1" />
         <div>

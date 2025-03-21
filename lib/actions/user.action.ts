@@ -51,7 +51,10 @@ export const signUpUser = async ({
     await changePassword(email, password, recordId);
     const response = await signInUser({ email, password });
     return response;
-  } catch (error) {}
+  } catch (error) {
+    console.error("SignUp error:", error);
+    throw error;
+  }
 };
 async function changePassword(
   email: string,

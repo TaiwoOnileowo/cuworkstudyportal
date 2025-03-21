@@ -1,4 +1,3 @@
-import { Attachment } from "airtable";
 
 export interface StudentData {
   id: string;
