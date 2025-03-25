@@ -1,15 +1,15 @@
 "use client";
 import { Card } from "@/components/ui/card";
-import { approve } from "@/lib/admin.action";
 import { Quote } from "lucide-react";
-import { toast } from "react-toastify";
-import { Button } from "./ui/button";
 
 const DailyQuote = () => {
   // const handleApprove = async () => {
   //   try {
-  //     const fullText = await approve();
+  //     // const fullText = await approve();
+  //     // const fullText = await processAllPlacementLettersSequentially();
+  //     const fullText = await updatePlacementLetters();
   //     console.log(fullText);
+  //     toast.success("Approved Successfully");
   //   } catch (error) {
   //     toast.error("Failed to get Full text");
   //     console.error(error);

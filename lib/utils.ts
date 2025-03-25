@@ -1,7 +1,7 @@
-"use client";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
-
+import * as pdfjs from "pdfjs-dist";
+import { getFileUrlFromDropbox, listPlacementLetterFiles } from "./dropbox";
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
@@ -28,10 +28,9 @@ export function cn(...inputs: ClassValue[]) {
 
 //     // Get the text content
 //     const textContent = await page.getTextContent();
-
-//     // Extract the full name from index 4
-//     if (textContent.items.length > 8) {
-//       const fullname = textContent.items[8].str.trim();
+//     // Extract the full name from index 10
+//     if (textContent.items.length > 10) {
+//       const fullname = textContent.items[10].str.trim();
 //       return fullname;
 //     } else {
 //       // If the expected structure is different, try to find the name by analyzing content
@@ -66,6 +65,10 @@ export function cn(...inputs: ClassValue[]) {
 
 //     // Get all PDF files in the folder
 //     let pdfFiles = await listPlacementLetterFiles();
+
+//     // For testing, only process the first file
+//     // pdfFiles = pdfFiles.slice(0, 1);
+//     // console.log(`Testing with only the first file: ${pdfFiles[0]}`);
 
 //     // Array to store results
 //     const results: Array<{ matricNo: string; url: string; fileName: string }> =

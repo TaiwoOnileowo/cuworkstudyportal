@@ -10,7 +10,6 @@ import { redirect } from "next/navigation";
 const Page = async () => {
   const session = await auth();
   if (!session) redirect("/sign-in");
-  console.log(session, "session");
   const hasAccountNumber = await returnHasAccountNumber(session?.user?.id!);
   return (
     <div className="min-h-screen text-white p-4 md:p-6 space-y-8">
@@ -27,7 +26,7 @@ const Page = async () => {
       <HomeAnalytics studentId={session.user.id!} />
       <WeeklyStreak studentId={session.user.id!} />
       <div className="w-full flex items-center my-4 justify-center">
-        {/* Attendance Upload Modal */}
+        Attendance Upload Modal
         <AttendanceModal
           recordId={session.user?.recordId!}
           studentId={session.user.id!}
