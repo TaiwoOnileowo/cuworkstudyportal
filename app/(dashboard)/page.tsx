@@ -26,7 +26,6 @@ const Page = async () => {
       <HomeAnalytics studentId={session.user.id!} />
       <WeeklyStreak studentId={session.user.id!} />
       <div className="w-full flex items-center my-4 justify-center">
-        Attendance Upload Modal
         <AttendanceModal
           recordId={session.user?.recordId!}
           studentId={session.user.id!}

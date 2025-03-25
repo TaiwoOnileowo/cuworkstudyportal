@@ -35,7 +35,7 @@ const PrinteazeWidget = () => {
           Print Attendance Sheet
         </h3>
         <p className="text-gray-300 text-sm mb-3">
-          Get your attendance sheet printed with ease and convenience!
+          Get your attendance sheet printed with ease, speed and convenience!
         </p>
 
         <div className="flex space-x-2">

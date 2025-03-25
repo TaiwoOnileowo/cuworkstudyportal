@@ -1,7 +1,5 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
-import * as pdfjs from "pdfjs-dist";
-import { getFileUrlFromDropbox, listPlacementLetterFiles } from "./dropbox";
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
