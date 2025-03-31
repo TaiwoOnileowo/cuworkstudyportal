@@ -1,20 +1,22 @@
 "use client";
 import { Card } from "@/components/ui/card";
+import { processAllPlacementLettersSequentially } from "@/lib/utils";
 import { Quote } from "lucide-react";
+import { toast } from "react-toastify";
 
 const DailyQuote = () => {
-  // const handleApprove = async () => {
-  //   try {
-  //     // const fullText = await approve();
-  //     // const fullText = await processAllPlacementLettersSequentially();
-  //     const fullText = await updatePlacementLetters();
-  //     console.log(fullText);
-  //     toast.success("Approved Successfully");
-  //   } catch (error) {
-  //     toast.error("Failed to get Full text");
-  //     console.error(error);
-  //   }
-  // };
+  const handleApprove = async () => {
+    try {
+      // const fullText = await approve();
+      const fullText = await processAllPlacementLettersSequentially();
+      // const fullText = await updatePlacementLetters();
+      console.log(fullText);
+      toast.success("Approved Successfully");
+    } catch (error) {
+      toast.error("Failed to get Full text");
+      console.error(error);
+    }
+  };
   return (
     <Card className="p-6 bg-[#20232e] border-none shadow-lg">
       {/* <Button onClick={handleApprove}>Approve</Button> */}
