@@ -73,7 +73,7 @@ async function fetchWebhookPayloads(
     const data = await response.json();
     console.log("Payload response received successfully");
     return data;
-  } catch (error) {
+  } catch (error: any) {
     console.error("Error fetching webhook payloads:", error);
     if (error.name === "AbortError") {
       console.error("Request timed out after 15 seconds");
