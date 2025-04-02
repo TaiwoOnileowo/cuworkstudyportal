@@ -84,7 +84,7 @@ async function getUserFromDb(email: string, password: string) {
   });
 }
 
-export async function fetchAttendanceData(recordId: string): Promise<any> {
+async function fetchAttendanceData(recordId: string): Promise<any> {
   return new Promise((resolve, reject) => {
     base("Attendance").find(recordId, (err, record) => {
       if (err) {
