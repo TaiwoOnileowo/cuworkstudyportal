@@ -124,7 +124,6 @@ function processPayloads(payloads: any[]) {
     }
   }
 }
-
 export async function POST(request: NextRequest) {
   console.log("Webhook endpoint called");
 
@@ -155,13 +154,8 @@ export async function POST(request: NextRequest) {
       `Received webhook notification: Base ID ${baseId}, Webhook ID ${webhookId}, Timestamp ${timestamp}`
     );
 
-    // Respond immediately with 200 to acknowledge receipt
-    // This should be done before async processing to ensure Airtable gets a timely response
-    const response = NextResponse.json({ success: true }, { status: 200 });
-
-    // Process the webhook without setTimeout
-    // This is important in serverless environments where setTimeout may not behave as expected
-    (async () => {
+    // Start processing payloads as a background task
+    const processingPromise = (async () => {
       try {
         console.log("Starting to fetch webhook payloads");
         // Fetch the webhook payloads
@@ -201,8 +195,12 @@ export async function POST(request: NextRequest) {
       }
     })();
 
+    // With Next.js Edge Runtime, we can't use waitUntil
+    // Just start the promise and return the response
+    // The promise will continue executing
+
     console.log("Webhook processing started.");
-    return response;
+    return NextResponse.json({ success: true }, { status: 200 });
   } catch (error) {
     console.error("Error handling webhook:", error);
     return NextResponse.json(
