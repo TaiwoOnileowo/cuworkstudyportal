@@ -57,7 +57,7 @@ async function fetchWebhookPayloads(
     }
 
     const data = await response.json();
-    console.log("Payload response:", JSON.stringify(data, null, 2));
+    // console.log("Payload response:", JSON.stringify(data, null, 2));
     return data;
   } catch (error) {
     console.error("Error fetching webhook payloads:", error);
@@ -69,59 +69,49 @@ async function fetchWebhookPayloads(
 function processPayloads(payloads: any[]) {
   console.log(`Processing ${payloads.length} payloads`);
 
-  // Process each payload
   for (const payload of payloads) {
-    console.log("Payload type:", payload.type);
-    console.log("Payload action metadata:", payload.actionMetadata);
+    const { changedTablesById, timestamp } = payload;
+    if (!changedTablesById) continue;
 
-    // Extract data based on payload type
-    if (payload.type === "tableData") {
-      // Handle record updates
-      const { changedTablesById } = payload;
+    for (const tableId in changedTablesById) {
+      const table = changedTablesById[tableId];
+      const { changedViewsById } = table;
+      if (!changedViewsById) continue;
 
-      if (!changedTablesById) {
-        console.log("No changedTablesById in payload");
-        continue;
-      }
+      for (const viewId in changedViewsById) {
+        const view = changedViewsById[viewId];
+        const { changedRecordsById } = view;
+        if (!changedRecordsById) continue;
 
-      for (const tableId in changedTablesById) {
-        console.log(`Processing changes for table: ${tableId}`);
-        const table = changedTablesById[tableId];
+        for (const recordId in changedRecordsById) {
+          const record = changedRecordsById[recordId];
 
-        // Process changed records
-        if (table.changedRecordsById) {
-          for (const recordId in table.changedRecordsById) {
-            console.log(`Processing record: ${recordId}`);
-            const record = table.changedRecordsById[recordId];
+          // Get current status if exists
+          const currentStatus =
+            record.current?.cellValuesByFieldId?.["fldvgzGLQGMmN5HQt"];
+          if (!currentStatus) continue;
 
-            // Log the entire record for debugging
-            console.log("Record data:", JSON.stringify(record, null, 2));
+          console.log(
+            `[${timestamp}] Record ${recordId} status: "${currentStatus.name}" (${currentStatus.id})`
+          );
 
-            // Check if the status field was updated
-            if (record.current?.cellValuesByFieldId?.["fldvgzGLQGMmN5HQt"]) {
-              const newStatus =
-                record.current.cellValuesByFieldId["fldvgzGLQGMmN5HQt"];
-              const previousStatus =
-                record.previous?.cellValuesByFieldId?.["fldvgzGLQGMmN5HQt"];
-
-              console.log(
-                `Record ${recordId} status changed from "${previousStatus}" to "${newStatus}"`
-              );
-
-              // Here you can add your custom logic based on the status change
-              // For example, send notifications, update other systems, etc.
-            } else {
-              console.log(
-                `Status field not found or not updated in record ${recordId}`
-              );
-            }
+          // Here, implement your business logic based on the status
+          // For example:
+          if (
+            currentStatus.id === "selAcmIfZG2VHX7hS" &&
+            currentStatus.name === "Approved"
+          ) {
+            console.log(`Processing approval action for record ${recordId}`);
+            // Add your approval logic here
+          } else if (
+            currentStatus.id === "selG4EnNsmFNHVxar" &&
+            currentStatus.name === "Pending"
+          ) {
+            console.log(`Processing pending action for record ${recordId}`);
+            // Add your pending logic here
           }
-        } else {
-          console.log("No changedRecordsById in table");
         }
       }
-    } else {
-      console.log(`Unhandled payload type: ${payload.type}`);
     }
   }
 }
