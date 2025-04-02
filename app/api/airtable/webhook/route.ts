@@ -118,7 +118,7 @@ export async function POST(request: NextRequest) {
       try {
         // Fetch the webhook payloads
         const payloadResponse = await fetchWebhookPayloads(baseId, webhookId);
-
+        console.log(payloadResponse, "payloadresponse");
         // Process the payloads
         processPayloads(payloadResponse.payloads);
 
@@ -145,7 +145,7 @@ export async function POST(request: NextRequest) {
         console.error("Error processing webhook:", error);
       }
     }, 0);
-
+    console.log("Webhook processing started.");
     // Respond immediately with 200 to acknowledge receipt
     return NextResponse.json({ success: true }, { status: 200 });
   } catch (error) {
