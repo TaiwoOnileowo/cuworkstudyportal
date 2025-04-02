@@ -155,50 +155,40 @@ export async function POST(request: NextRequest) {
       `Received webhook notification: Base ID ${baseId}, Webhook ID ${webhookId}, Timestamp ${timestamp}`
     );
 
-    // Start processing payloads as a background task
-    const processingPromise = (async () => {
-      try {
-        console.log("Starting to fetch webhook payloads");
-        // Fetch the webhook payloads
-        const payloadResponse = await fetchWebhookPayloads(baseId, webhookId);
+    try {
+      console.log("Starting to fetch webhook payloads");
+      // Fetch the webhook payloads
+      const payloadResponse = await fetchWebhookPayloads(baseId, webhookId);
 
-        if (
-          !payloadResponse.payloads ||
-          payloadResponse.payloads.length === 0
-        ) {
-          console.log("No payloads returned");
-        } else {
-          // Process the payloads
-          processPayloads(payloadResponse.payloads);
+      if (!payloadResponse.payloads || payloadResponse.payloads.length === 0) {
+        console.log("No payloads returned");
+      } else {
+        // Process the payloads
+        processPayloads(payloadResponse.payloads);
 
-          // Check if there are more payloads
-          let cursor = payloadResponse.cursor;
-          let mightHaveMore = payloadResponse.mightHaveMore;
+        // Check if there are more payloads
+        let cursor = payloadResponse.cursor;
+        let mightHaveMore = payloadResponse.mightHaveMore;
 
-          // Fetch additional payloads if available
-          while (mightHaveMore) {
-            console.log(`Fetching more payloads with cursor: ${cursor}`);
-            const additionalPayloads = await fetchWebhookPayloads(
-              baseId,
-              webhookId,
-              cursor
-            );
+        // Fetch additional payloads if available
+        while (mightHaveMore) {
+          console.log(`Fetching more payloads with cursor: ${cursor}`);
+          const additionalPayloads = await fetchWebhookPayloads(
+            baseId,
+            webhookId,
+            cursor
+          );
 
-            processPayloads(additionalPayloads.payloads);
-            cursor = additionalPayloads.cursor;
-            mightHaveMore = additionalPayloads.mightHaveMore;
-          }
+          processPayloads(additionalPayloads.payloads);
+          cursor = additionalPayloads.cursor;
+          mightHaveMore = additionalPayloads.mightHaveMore;
         }
-
-        console.log("All webhook payloads processed successfully.");
-      } catch (error) {
-        console.error("Error processing webhook:", error);
       }
-    })();
 
-    // With Next.js Edge Runtime, we can't use waitUntil
-    // Just start the promise and return the response
-    // The promise will continue executing
+      console.log("All webhook payloads processed successfully.");
+    } catch (error) {
+      console.error("Error processing webhook:", error);
+    }
 
     console.log("Webhook processing started.");
     return NextResponse.json({ success: true }, { status: 200 });
