@@ -23,6 +23,7 @@ function verifyWebhookSignature(body: string, signature: string): boolean {
 }
 
 // Fetch webhook payloads
+// Fetch webhook payloads - enhanced error handling
 async function fetchWebhookPayloads(
   baseId: string,
   webhookId: string,
@@ -39,27 +40,44 @@ async function fetchWebhookPayloads(
     }
 
     console.log(`Fetching payloads from: ${url.toString()}`);
+    console.log(
+      `Using API key: ${AIRTABLE_API_TOKEN ? "Key exists" : "No API key found"}`
+    );
+
+    // Try with a timeout to catch hanging requests
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15000); // 15 second timeout
 
     const response = await fetch(url, {
       headers: {
         Authorization: `Bearer ${AIRTABLE_API_TOKEN}`,
         "Content-Type": "application/json",
       },
+      signal: controller.signal,
     });
+
+    clearTimeout(timeoutId);
+
+    console.log(`Response status: ${response.status} ${response.statusText}`);
 
     if (!response.ok) {
       const errorText = await response.text();
-      console.error("Failed to fetch webhook payloads:", errorText);
+      console.error(
+        `Failed to fetch webhook payloads: Status ${response.status} - ${errorText}`
+      );
       throw new Error(
         `Failed to fetch webhook payloads: ${response.status} - ${errorText}`
       );
     }
 
     const data = await response.json();
-    console.log("Payload response:", JSON.stringify(data, null, 2));
+    console.log("Payload response received successfully");
     return data;
   } catch (error) {
     console.error("Error fetching webhook payloads:", error);
+    if (error.name === "AbortError") {
+      console.error("Request timed out after 15 seconds");
+    }
     throw error;
   }
 }
