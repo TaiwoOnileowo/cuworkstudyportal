@@ -1,5 +1,6 @@
 import { comparePassword } from "@/utils/password";
 import Airtable from "airtable";
+import { Attachment } from "airtable/lib/attachment";
 import { NextResponse } from "next/server";
 
 // Initialize Airtable (in Node.js environment)

@@ -18,17 +18,16 @@ export function PlacementLetterCard({
   placementOffice,
 }: PlacementLetterCardProps) {
   const handlePrintLetter = () => {
-    // Trigger file download
-    const fileUrl = "/placement-letter.docx"; // Local file path
-    const anchor = document.createElement("a");
-    anchor.href = fileUrl;
-    anchor.download = `Placement_Letter_${matricNumber}.docx`;
-    anchor.click();
-
-    // Redirect to Telegram bot after a short delay
-    setTimeout(() => {
-      window.location.href = "https://t.me/printeaze_bot?start=file-placement";
-    }, 1000);
+    // // Trigger file download
+    // const fileUrl = "/placement-letter.docx"; // Local file path
+    // const anchor = document.createElement("a");
+    // anchor.href = fileUrl;
+    // anchor.download = `Placement_Letter_${matricNumber}.docx`;
+    // anchor.click();
+    // // Redirect to Telegram bot after a short delay
+    // setTimeout(() => {
+    // }, 1000);
+    // window.location.href = ;
   };
 
   return (
@@ -78,10 +77,14 @@ export function PlacementLetterCard({
           <div className="flex flex-col sm:flex-row gap-3">
             <Button
               className="bg-pink hover:bg-pink/90 text-white flex-1 flex items-center justify-center"
-              onClick={handlePrintLetter}
+              asChild
             >
-              <Printer className="mr-2 h-4 w-4" />
-              Print with Printeaze
+              <a
+                href={`https://t.me/printeaze_bot?start=file-pl-${matricNumber}`}
+              >
+                <Printer className="mr-2 h-4 w-4" />
+                Print with Printeaze
+              </a>
             </Button>
             <Button
               variant="outline"
