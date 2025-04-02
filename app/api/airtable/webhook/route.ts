@@ -144,7 +144,7 @@ export async function POST(request: NextRequest) {
       } catch (error) {
         console.error("Error processing webhook:", error);
       }
-    }, 0);
+    }, 100);
     console.log("Webhook processing started.");
     // Respond immediately with 200 to acknowledge receipt
     return NextResponse.json({ success: true }, { status: 200 });
