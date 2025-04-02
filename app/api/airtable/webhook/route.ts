@@ -6,7 +6,7 @@ import crypto from "crypto";
 const AIRTABLE_API_TOKEN = process.env.AIRTABLE_API_KEY;
 const WEBHOOK_SECRET = process.env.WEBHOOK_SECRET;
 const AIRTABLE_BASE_ID = process.env.AIRTABLE_BASE_ID;
-
+export const maxDuration = 60;
 // Verify the webhook signature
 function verifyWebhookSignature(body: string, signature: string): boolean {
   try {
