@@ -57,7 +57,7 @@ async function fetchWebhookPayloads(
     }
 
     const data = await response.json();
-    // console.log("Payload response:", JSON.stringify(data, null, 2));
+    console.log("Payload response:", data);
     return data;
   } catch (error) {
     console.error("Error fetching webhook payloads:", error);
