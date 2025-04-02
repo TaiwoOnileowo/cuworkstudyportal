@@ -24,6 +24,10 @@ export async function POST(request: Request) {
         const { studentId } = data;
         const profileData = await fetchProfileData(studentId);
         return NextResponse.json({ profileData });
+      case "fetchAttendanceData":
+        const { recordId } = data;
+        const attendanceData = await fetchAttendanceData(recordId);
+        return NextResponse.json({ attendanceData });
 
       case "changeProfileDetail":
         const { applicationId, newDetail, type } = data;
@@ -80,6 +84,21 @@ async function getUserFromDb(email: string, password: string) {
   });
 }
 
+export async function fetchAttendanceData(recordId: string): Promise<any> {
+  return new Promise((resolve, reject) => {
+    base("Attendance").find(recordId, (err, record) => {
+      if (err) {
+        reject(err);
+        return;
+      }
+      if (!record) {
+        resolve(null);
+        return;
+      }
+      resolve(record.fields);
+    });
+  });
+}
 // Implement the other functions similarly
 async function fetchProfileData(studentId: string) {
   return new Promise((resolve, reject) => {

@@ -102,13 +102,7 @@ function processPayloads(payloads: any[]) {
             currentStatus.name === "Approved"
           ) {
             console.log(`Processing approval action for record ${recordId}`);
-            // Add your approval logic here
-          } else if (
-            currentStatus.id === "selG4EnNsmFNHVxar" &&
-            currentStatus.name === "Pending"
-          ) {
-            console.log(`Processing pending action for record ${recordId}`);
-            // Add your pending logic here
+            console.log(record.current?.cellValuesByFieldId);
           }
         }
       }
