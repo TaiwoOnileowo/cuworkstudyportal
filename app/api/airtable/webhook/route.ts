@@ -74,7 +74,7 @@ async function fetchWebhookPayloads(
 async function processPayloads(payloads: any[]) {
   console.log(`Processing ${payloads.length} payloads`);
 
-  const approvedRecords = [];
+  const approvedRecords: any[] = [];
 
   for (const payload of payloads) {
     const { changedTablesById, timestamp } = payload;
@@ -93,23 +93,27 @@ async function processPayloads(payloads: any[]) {
         for (const recordId in changedRecordsById) {
           const record = changedRecordsById[recordId];
 
-          // Get current status if exists
+          // Extract status and HasReflected field
           const currentStatus =
             record.current?.cellValuesByFieldId?.["fldvgzGLQGMmN5HQt"];
+          const hasReflected =
+            record.current?.cellValuesByFieldId?.["fld4ofZOYZZCYcTVT"]; 
+
           if (!currentStatus) continue;
 
           console.log(
             `[${timestamp}] Record ${recordId} status: "${currentStatus.name}" (${currentStatus.id})`
           );
 
-          // Check if the record was just approved
+          // Check if the record was just approved AND hasn't been reflected yet
           if (
             currentStatus.id === "selAcmIfZG2VHX7hS" &&
-            currentStatus.name === "Approved"
+            currentStatus.name === "Approved" &&
+            hasReflected !== "Yes"
           ) {
             console.log(`Processing approval action for record ${recordId}`);
 
-            // Extract the specific fields you're interested in
+            // Extract relevant fields
             const week =
               record.unchanged?.cellValuesByFieldId?.["fldPxvBTQv7Za6zct"];
             const hours =
@@ -117,7 +121,6 @@ async function processPayloads(payloads: any[]) {
             const studentRecords =
               record.unchanged?.cellValuesByFieldId?.["flddkOxQdrtJdsFrD"];
 
-            // Extract student ID (if available)
             let studentId = null;
             let studentName = null;
             if (studentRecords && studentRecords.length > 0) {
@@ -125,7 +128,6 @@ async function processPayloads(payloads: any[]) {
               studentName = studentRecords[0].name;
             }
 
-            // Log the extracted data
             console.log({
               recordId,
               week,
@@ -133,25 +135,19 @@ async function processPayloads(payloads: any[]) {
               studentId,
               studentName,
               timestamp,
+              hasReflected,
             });
 
-            // Add to collection of approved records
-            approvedRecords.push({
-              recordId,
-              week,
-              hours,
-              studentId,
-              studentName,
-              timestamp,
-            });
-
-            // Update the student's attendance record
+            // Only update the student's attendance if it hasn't been reflected
             if (studentId && week && hours) {
               try {
                 await updateAttendance(studentId, week, hours);
                 console.log(
                   `Successfully updated attendance for student ${studentId}, week ${week} with ${hours} hours`
                 );
+
+                // Mark the record as reflected after successful update
+                await markAsReflected(recordId);
               } catch (error) {
                 console.error(
                   `Failed to update attendance for student ${studentId}:`,
@@ -170,7 +166,36 @@ async function processPayloads(payloads: any[]) {
   }
 
   console.log(`Found ${approvedRecords.length} newly approved records`);
-  return approvedRecords; // Return the collection of approved records for further processing
+  return approvedRecords;
+}
+
+async function markAsReflected(recordId: string) {
+  return new Promise<void>((resolve, reject) => {
+    console.log(`Marking record ${recordId} as reflected`);
+
+    base("Attendance").update(
+      [
+        {
+          id: recordId,
+          fields: {
+            HasReflected: "Yes", // Update with the exact field name in your Airtable
+          },
+        },
+      ],
+      (err) => {
+        if (err) {
+          console.error(
+            "Airtable Update Error when marking as reflected:",
+            err
+          );
+          reject(err);
+          return;
+        }
+        console.log(`Successfully marked record ${recordId} as reflected`);
+        resolve();
+      }
+    );
+  });
 }
 
 async function updateAttendance(
