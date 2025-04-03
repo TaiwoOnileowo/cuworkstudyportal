@@ -85,12 +85,12 @@ function processPayloads(payloads: any[]) {
 
         for (const recordId in changedRecordsById) {
           const record = changedRecordsById[recordId];
+          console.log(record, "record");
 
           // Get current status if exists
           const currentStatus =
             record.current?.cellValuesByFieldId?.["fldvgzGLQGMmN5HQt"];
           if (!currentStatus) continue;
-          console.log(record.current?.cellValuesByFieldId);
 
           console.log(
             `[${timestamp}] Record ${recordId} status: "${currentStatus.name}" (${currentStatus.id})`
