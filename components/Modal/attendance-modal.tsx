@@ -259,10 +259,10 @@ export function AttendanceModal({
             </DialogTitle>
             <DialogDescription className="text-white/70">
               Submit your weekly attendance record and hours worked.{" "}
-              <span className="text-pink">
+              {/* <span className="text-pink">
                 Note: Circle the row containing your name on the attendance
                 sheet for easy identification.
-              </span>
+              </span> */}
             </DialogDescription>
           </DialogHeader>
 
