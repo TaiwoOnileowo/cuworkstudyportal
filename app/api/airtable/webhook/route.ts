@@ -1,6 +1,6 @@
-// app/api/airtable-webhook/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
+import Airtable from "airtable";
 
 // Environment variables
 const AIRTABLE_API_TOKEN = process.env.AIRTABLE_API_KEY;
@@ -8,6 +8,11 @@ const WEBHOOK_SECRET = process.env.WEBHOOK_SECRET;
 const AIRTABLE_BASE_ID = process.env.AIRTABLE_BASE_ID;
 export const runtime = "nodejs"; // Instead of Edge runtime
 export const maxDuration = 60;
+const airtable = new Airtable({
+  apiKey: process.env.AIRTABLE_API_KEY || "",
+});
+const base = airtable.base(process.env.AIRTABLE_BASE_ID || "");
+
 // Verify the webhook signature
 function verifyWebhookSignature(body: string, signature: string): boolean {
   try {
@@ -66,8 +71,10 @@ async function fetchWebhookPayloads(
 }
 
 // Process the webhook payloads
-function processPayloads(payloads: any[]) {
+async function processPayloads(payloads: any[]) {
   console.log(`Processing ${payloads.length} payloads`);
+
+  const approvedRecords = [];
 
   for (const payload of payloads) {
     const { changedTablesById, timestamp } = payload;
@@ -85,7 +92,6 @@ function processPayloads(payloads: any[]) {
 
         for (const recordId in changedRecordsById) {
           const record = changedRecordsById[recordId];
-          console.log(record, "record");
 
           // Get current status if exists
           const currentStatus =
@@ -96,19 +102,112 @@ function processPayloads(payloads: any[]) {
             `[${timestamp}] Record ${recordId} status: "${currentStatus.name}" (${currentStatus.id})`
           );
 
-          // Here, implement your business logic based on the status
-          // For example:
+          // Check if the record was just approved
           if (
             currentStatus.id === "selAcmIfZG2VHX7hS" &&
             currentStatus.name === "Approved"
           ) {
             console.log(`Processing approval action for record ${recordId}`);
+
+            // Extract the specific fields you're interested in
+            const week =
+              record.unchanged?.cellValuesByFieldId?.["fldPxvBTQv7Za6zct"];
+            const hours =
+              record.unchanged?.cellValuesByFieldId?.["fldkT3sIpUJMcgGmI"];
+            const studentRecords =
+              record.unchanged?.cellValuesByFieldId?.["flddkOxQdrtJdsFrD"];
+
+            // Extract student ID (if available)
+            let studentId = null;
+            let studentName = null;
+            if (studentRecords && studentRecords.length > 0) {
+              studentId = studentRecords[0].id;
+              studentName = studentRecords[0].name;
+            }
+
+            // Log the extracted data
+            console.log({
+              recordId,
+              week,
+              hours,
+              studentId,
+              studentName,
+              timestamp,
+            });
+
+            // Add to collection of approved records
+            approvedRecords.push({
+              recordId,
+              week,
+              hours,
+              studentId,
+              studentName,
+              timestamp,
+            });
+
+            // Update the student's attendance record
+            if (studentId && week && hours) {
+              try {
+                await updateAttendance(studentId, week, hours);
+                console.log(
+                  `Successfully updated attendance for student ${studentId}, week ${week} with ${hours} hours`
+                );
+              } catch (error) {
+                console.error(
+                  `Failed to update attendance for student ${studentId}:`,
+                  error
+                );
+              }
+            } else {
+              console.warn(
+                `Missing required data for attendance update. StudentID: ${studentId}, Week: ${week}, Hours: ${hours}`
+              );
+            }
           }
         }
       }
     }
   }
+
+  console.log(`Found ${approvedRecords.length} newly approved records`);
+  return approvedRecords; // Return the collection of approved records for further processing
 }
+
+async function updateAttendance(
+  studentId: string,
+  week: string,
+  hours: string
+) {
+  return new Promise<void>((resolve, reject) => {
+    if (!studentId) {
+      reject(new Error("Invalid Student ID"));
+      return;
+    }
+
+    console.log(`Updating student ${studentId} with Week ${week} = ${hours}`);
+
+    base("Students").update(
+      [
+        {
+          id: studentId,
+          fields: {
+            [`Week ${week}`]: hours,
+          },
+        },
+      ],
+      (err) => {
+        if (err) {
+          console.error("Airtable Update Error:", err);
+          reject(err);
+          return;
+        }
+        console.log(`Successfully updated student ${studentId}`);
+        resolve();
+      }
+    );
+  });
+}
+
 export async function POST(request: NextRequest) {
   console.log("Webhook endpoint called");
 
@@ -148,7 +247,7 @@ export async function POST(request: NextRequest) {
         console.log("No payloads returned");
       } else {
         // Process the payloads
-        processPayloads(payloadResponse.payloads);
+        await processPayloads(payloadResponse.payloads);
 
         // Check if there are more payloads
         let cursor = payloadResponse.cursor;
@@ -163,7 +262,7 @@ export async function POST(request: NextRequest) {
             cursor
           );
 
-          processPayloads(additionalPayloads.payloads);
+          await processPayloads(additionalPayloads.payloads);
           cursor = additionalPayloads.cursor;
           mightHaveMore = additionalPayloads.mightHaveMore;
         }
@@ -174,7 +273,7 @@ export async function POST(request: NextRequest) {
       console.error("Error processing webhook:", error);
     }
 
-    console.log("Webhook processing started.");
+    console.log("Webhook processing completed.");
     return NextResponse.json({ success: true }, { status: 200 });
   } catch (error) {
     console.error("Error handling webhook:", error);
