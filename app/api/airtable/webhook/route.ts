@@ -97,20 +97,38 @@ async function processPayloads(payloads: any[]) {
           const currentStatus =
             record.current?.cellValuesByFieldId?.["fldvgzGLQGMmN5HQt"];
           const hasReflected =
-            record.current?.cellValuesByFieldId?.["fld4ofZOYZZCYcTVT"]; 
+            record.current?.cellValuesByFieldId?.["fld4ofZOYZZCYcTVT"];
 
-          if (!currentStatus) continue;
+          // Add detailed debugging for the HasReflected field
+          console.log(
+            `[${timestamp}] Record ${recordId} HasReflected value:`,
+            hasReflected
+          );
+          console.log(`HasReflected type: ${typeof hasReflected}`);
+
+          if (!currentStatus) {
+            console.log(
+              `[${timestamp}] Record ${recordId} has no status, skipping`
+            );
+            continue;
+          }
 
           console.log(
             `[${timestamp}] Record ${recordId} status: "${currentStatus.name}" (${currentStatus.id})`
           );
 
           // Check if the record was just approved AND hasn't been reflected yet
-          if (
+          // Add more explicit condition checks
+          const isApproved =
             currentStatus.id === "selAcmIfZG2VHX7hS" &&
-            currentStatus.name === "Approved" &&
-            hasReflected !== "Yes"
-          ) {
+            currentStatus.name === "Approved";
+          const notReflected = hasReflected !== "Yes";
+
+          console.log(
+            `Record ${recordId} - Is Approved: ${isApproved}, Not Reflected: ${notReflected}`
+          );
+
+          if (isApproved && notReflected) {
             console.log(`Processing approval action for record ${recordId}`);
 
             // Extract relevant fields
@@ -159,6 +177,10 @@ async function processPayloads(payloads: any[]) {
                 `Missing required data for attendance update. StudentID: ${studentId}, Week: ${week}, Hours: ${hours}`
               );
             }
+          } else {
+            console.log(
+              `Record ${recordId} - Skipped: Already processed or not approved`
+            );
           }
         }
       }
@@ -178,11 +200,11 @@ async function markAsReflected(recordId: string) {
         {
           id: recordId,
           fields: {
-            HasReflected: "Yes", // Update with the exact field name in your Airtable
+            HasReflected: "Yes",
           },
         },
       ],
-      (err) => {
+      (err, records) => {
         if (err) {
           console.error(
             "Airtable Update Error when marking as reflected:",
@@ -191,7 +213,10 @@ async function markAsReflected(recordId: string) {
           reject(err);
           return;
         }
-        console.log(`Successfully marked record ${recordId} as reflected`);
+        console.log(
+          `Successfully marked record ${recordId} as reflected:`,
+          records
+        );
         resolve();
       }
     );
@@ -220,13 +245,13 @@ async function updateAttendance(
           },
         },
       ],
-      (err) => {
+      (err, records) => {
         if (err) {
           console.error("Airtable Update Error:", err);
           reject(err);
           return;
         }
-        console.log(`Successfully updated student ${studentId}`);
+        console.log(`Successfully updated student ${studentId}:`, records);
         resolve();
       }
     );
