@@ -90,6 +90,7 @@ function processPayloads(payloads: any[]) {
           const currentStatus =
             record.current?.cellValuesByFieldId?.["fldvgzGLQGMmN5HQt"];
           if (!currentStatus) continue;
+          console.log(record.current?.cellValuesByFieldId);
 
           console.log(
             `[${timestamp}] Record ${recordId} status: "${currentStatus.name}" (${currentStatus.id})`
@@ -102,7 +103,6 @@ function processPayloads(payloads: any[]) {
             currentStatus.name === "Approved"
           ) {
             console.log(`Processing approval action for record ${recordId}`);
-            console.log(record.current?.cellValuesByFieldId);
           }
         }
       }
