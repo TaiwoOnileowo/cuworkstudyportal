@@ -57,7 +57,7 @@ export default function SignUpForm({
       router.push("/");
     } catch (error: any) {
       console.error(error.message);
-      toast.error(error.message || "Authentication failed");
+      toast.error("Error signing up user");
     }
   };
 
