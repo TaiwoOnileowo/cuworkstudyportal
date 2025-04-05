@@ -48,7 +48,7 @@ export const signUpUser = async ({
   recordId: string;
 }) => {
   try {
-    await changePassword(email, password, recordId);
+    await changePassword(email, password);
     const response = await signInUser({ email, password });
     return response;
   } catch (error) {
@@ -58,29 +58,51 @@ export const signUpUser = async ({
 };
 async function changePassword(
   email: string,
-  password: string,
-  recordId: string
-) {
-  const hashedPassword = await hashPassword(password);
-  return new Promise<void>((resolve, reject) => {
-    base("Students").update(
-      [
-        {
-          id: recordId,
-          fields: {
-            Password: hashedPassword,
-          },
-        },
-      ],
-      (err) => {
+  newPassword: string
+): Promise<void> {
+  const hashedPassword = await hashPassword(newPassword);
+
+  return new Promise((resolve, reject) => {
+    // Step 1: Find the record by email
+    base("Students")
+      .select({
+        filterByFormula: `{Email} = "${email}"`,
+        maxRecords: 1,
+      })
+      .firstPage(async (err, records) => {
         if (err) {
-          console.error("Airtable Update Error:", err);
+          console.error("Airtable Fetch Error:", err);
           reject(err);
           return;
         }
 
-        resolve();
-      }
-    );
+        const record = records?.[0];
+        if (!record) {
+          reject(new Error("User not found"));
+          return;
+        }
+
+        const recordId = record.id;
+
+        // Step 2: Update the password field
+        base("Students").update(
+          [
+            {
+              id: recordId,
+              fields: {
+                Password: hashedPassword,
+              },
+            },
+          ],
+          (updateErr) => {
+            if (updateErr) {
+              console.error("Airtable Update Error:", updateErr);
+              reject(updateErr);
+              return;
+            }
+            resolve();
+          }
+        );
+      });
   });
 }
