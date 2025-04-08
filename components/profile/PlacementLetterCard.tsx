@@ -54,9 +54,7 @@ export function PlacementLetterCard({
             Print Your Placement Letter
           </h3>
           <p className="text-gray-300 text-sm mb-4">
-            Need a physical copy of your placement letter? Print it instantly
-            with Printeaze - the campus printing service that simplifies campus
-            printing
+            Get your printed placement letter delivered to your room!
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
@@ -99,10 +97,10 @@ export function PlacementLetterCard({
           </div>
         </div>
 
-        {/* <div className="flex items-center justify-between bg-[#232635] px-4 py-2 rounded-md text-sm">
-          <span className="text-gray-400">Campus delivery available</span>
-          <span className="font-medium text-pink">15% Student Discount</span>
-        </div> */}
+        <div className="flex items-center justify-between bg-[#232635] px-4 py-2 rounded-md text-sm">
+          <span className="text-gray-400">Cheaper prices</span>
+          <span className="font-medium text-pink">20% Discount</span>
+        </div>
       </CardContent>
     </Card>
   );

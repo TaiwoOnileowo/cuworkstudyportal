@@ -35,7 +35,7 @@ const PrinteazeWidget = () => {
           Print Attendance Sheet
         </h3>
         <p className="text-gray-300 text-sm mb-3">
-          Get your attendance sheet printed with ease, speed and convenience!
+          Get your attendance sheet delivered to your room!
         </p>
 
         <div className="flex space-x-2">
@@ -60,11 +60,10 @@ const PrinteazeWidget = () => {
           </Button>
         </div>
       </div>
-
-      {/* <div className="bg-[#232635] px-4 py-2 text-xs text-gray-400 flex items-center justify-between">
-        <span>Campus delivery available</span>
+      <div className="bg-[#232635] px-4 py-2 text-xs text-gray-400 flex items-center justify-between">
+        <span>Cheaper prices</span>
         <span className="font-medium text-pink">20% OFF</span>
-      </div> */}
+      </div>
     </div>
   );
 };
