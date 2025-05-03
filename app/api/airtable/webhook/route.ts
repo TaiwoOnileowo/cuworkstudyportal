@@ -82,106 +82,108 @@ async function processPayloads(payloads: any[]) {
 
     for (const tableId in changedTablesById) {
       const table = changedTablesById[tableId];
-      const { changedViewsById } = table;
-      if (!changedViewsById) continue;
+      const { changedRecordsById } = table; // Directly access changedRecordsById
+      if (!changedRecordsById) continue;
 
-      for (const viewId in changedViewsById) {
-        const view = changedViewsById[viewId];
-        const { changedRecordsById } = view;
-        if (!changedRecordsById) continue;
+      for (const recordId in changedRecordsById) {
+        const record = changedRecordsById[recordId];
 
-        for (const recordId in changedRecordsById) {
-          const record = changedRecordsById[recordId];
+        // Extract status and HasReflected field
+        const currentStatus =
+          record.current?.cellValuesByFieldId?.["fldvgzGLQGMmN5HQt"];
+        const hasReflected =
+          record.current?.cellValuesByFieldId?.["fld4ofZOYZZCYcTVT"];
 
-          // Extract status and HasReflected field
-          const currentStatus =
-            record.current?.cellValuesByFieldId?.["fldvgzGLQGMmN5HQt"];
-          const hasReflected =
-            record.current?.cellValuesByFieldId?.["fld4ofZOYZZCYcTVT"];
+        // Add detailed debugging for the HasReflected field
+        console.log(
+          `[${timestamp}] Record ${recordId} HasReflected value:`,
+          hasReflected
+        );
+        console.log(`HasReflected type: ${typeof hasReflected}`);
 
-          // Add detailed debugging for the HasReflected field
+        if (!currentStatus) {
           console.log(
-            `[${timestamp}] Record ${recordId} HasReflected value:`,
-            hasReflected
+            `[${timestamp}] Record ${recordId} has no status, skipping`
           );
-          console.log(`HasReflected type: ${typeof hasReflected}`);
+          continue;
+        }
 
-          if (!currentStatus) {
-            console.log(
-              `[${timestamp}] Record ${recordId} has no status, skipping`
-            );
-            continue;
+        console.log(
+          `[${timestamp}] Record ${recordId} status: "${currentStatus.name}" (${currentStatus.id})`
+        );
+
+        // Check if the record was just approved AND hasn't been reflected yet
+        const isApproved =
+          currentStatus.id === "selAcmIfZG2VHX7hS" &&
+          currentStatus.name === "Approved";
+        const notReflected = hasReflected !== "Yes";
+
+        console.log(
+          `Record ${recordId} - Is Approved: ${isApproved}, Not Reflected: ${notReflected}`
+        );
+
+        if (isApproved && notReflected) {
+          console.log(`Processing approval action for record ${recordId}`);
+
+          // Extract relevant fields
+          const week =
+            record.unchanged?.cellValuesByFieldId?.["fldPxvBTQv7Za6zct"];
+          const hours =
+            record.unchanged?.cellValuesByFieldId?.["fldkT3sIpUJMcgGmI"];
+          const studentRecords =
+            record.unchanged?.cellValuesByFieldId?.["flddkOxQdrtJdsFrD"];
+
+          let studentId = null;
+          let studentName = null;
+          if (studentRecords && studentRecords.length > 0) {
+            studentId = studentRecords[0].id;
+            studentName = studentRecords[0].name;
           }
 
-          console.log(
-            `[${timestamp}] Record ${recordId} status: "${currentStatus.name}" (${currentStatus.id})`
-          );
+          console.log({
+            recordId,
+            week,
+            hours,
+            studentId,
+            studentName,
+            timestamp,
+            hasReflected,
+          });
 
-          // Check if the record was just approved AND hasn't been reflected yet
-          // Add more explicit condition checks
-          const isApproved =
-            currentStatus.id === "selAcmIfZG2VHX7hS" &&
-            currentStatus.name === "Approved";
-          const notReflected = hasReflected !== "Yes";
+          // Only update the student's attendance if it hasn't been reflected
+          if (studentId && week && hours) {
+            try {
+              await updateAttendance(studentId, week, hours);
+              console.log(
+                `Successfully updated attendance for student ${studentId}, week ${week} with ${hours} hours`
+              );
 
-          console.log(
-            `Record ${recordId} - Is Approved: ${isApproved}, Not Reflected: ${notReflected}`
-          );
+              // Mark the record as reflected after successful update
+              await markAsReflected(recordId);
 
-          if (isApproved && notReflected) {
-            console.log(`Processing approval action for record ${recordId}`);
-
-            // Extract relevant fields
-            const week =
-              record.unchanged?.cellValuesByFieldId?.["fldPxvBTQv7Za6zct"];
-            const hours =
-              record.unchanged?.cellValuesByFieldId?.["fldkT3sIpUJMcgGmI"];
-            const studentRecords =
-              record.unchanged?.cellValuesByFieldId?.["flddkOxQdrtJdsFrD"];
-
-            let studentId = null;
-            let studentName = null;
-            if (studentRecords && studentRecords.length > 0) {
-              studentId = studentRecords[0].id;
-              studentName = studentRecords[0].name;
-            }
-
-            console.log({
-              recordId,
-              week,
-              hours,
-              studentId,
-              studentName,
-              timestamp,
-              hasReflected,
-            });
-
-            // Only update the student's attendance if it hasn't been reflected
-            if (studentId && week && hours) {
-              try {
-                await updateAttendance(studentId, week, hours);
-                console.log(
-                  `Successfully updated attendance for student ${studentId}, week ${week} with ${hours} hours`
-                );
-
-                // Mark the record as reflected after successful update
-                await markAsReflected(recordId);
-              } catch (error) {
-                console.error(
-                  `Failed to update attendance for student ${studentId}:`,
-                  error
-                );
-              }
-            } else {
-              console.warn(
-                `Missing required data for attendance update. StudentID: ${studentId}, Week: ${week}, Hours: ${hours}`
+              // Add to approvedRecords for tracking
+              approvedRecords.push({
+                recordId,
+                studentId,
+                week,
+                hours,
+                timestamp,
+              });
+            } catch (error) {
+              console.error(
+                `Failed to update attendance for student ${studentId}:`,
+                error
               );
             }
           } else {
-            console.log(
-              `Record ${recordId} - Skipped: Already processed or not approved`
+            console.warn(
+              `Missing required data for attendance update. StudentID: ${studentId}, Week: ${week}, Hours: ${hours}`
             );
           }
+        } else {
+          console.log(
+            `Record ${recordId} - Skipped: Already processed or not approved`
+          );
         }
       }
     }
@@ -190,7 +192,6 @@ async function processPayloads(payloads: any[]) {
   console.log(`Found ${approvedRecords.length} newly approved records`);
   return approvedRecords;
 }
-
 async function markAsReflected(recordId: string) {
   return new Promise<void>((resolve, reject) => {
     console.log(`Marking record ${recordId} as reflected`);
