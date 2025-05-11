@@ -258,7 +258,41 @@ async function updateAttendance(
     );
   });
 }
+// Add this function to refresh the webhook
+async function refreshWebhook(baseId: string, webhookId: string) {
+  try {
+    console.log(`Refreshing webhook ${webhookId} for base ${baseId}`);
 
+    const response = await fetch(
+      `https://api.airtable.com/v0/bases/${baseId}/webhooks/${webhookId}/refresh`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${AIRTABLE_API_TOKEN}`,
+          "Content-Type": "application/json",
+        },
+      }
+    );
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error("Failed to refresh webhook:", errorText);
+      throw new Error(
+        `Failed to refresh webhook: ${response.status} - ${errorText}`
+      );
+    }
+
+    const data = await response.json();
+    console.log(
+      "Webhook refreshed successfully. New expiration:",
+      data.expirationTime
+    );
+    return data;
+  } catch (error) {
+    console.error("Error refreshing webhook:", error);
+    throw error;
+  }
+}
 export async function POST(request: NextRequest) {
   console.log("Webhook endpoint called");
 
@@ -318,6 +352,10 @@ export async function POST(request: NextRequest) {
           mightHaveMore = additionalPayloads.mightHaveMore;
         }
       }
+
+      // Refresh the webhook to extend its expiration
+      await refreshWebhook(baseId, webhookId);
+      console.log("Webhook refreshed successfully");
 
       console.log("All webhook payloads processed successfully.");
     } catch (error) {
