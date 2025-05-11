@@ -92,12 +92,12 @@ async function handleRequest(request: NextRequest) {
 
   try {
     // Verify the request is authorized with a secret
-    const secretKey = request.nextUrl.searchParams.get("key");
+    // const secretKey = request.nextUrl.searchParams.get("key");
 
-    if (!secretKey || secretKey !== CRON_SECRET) {
-      console.error("Unauthorized refresh attempt");
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    // if (!secretKey || secretKey !== CRON_SECRET) {
+    //   console.error("Unauthorized refresh attempt");
+    //   return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    // }
 
     const baseId = AIRTABLE_BASE_ID;
 
