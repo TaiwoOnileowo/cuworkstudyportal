@@ -17,18 +17,18 @@ export function PlacementLetterCard({
   matricNumber,
   placementOffice,
 }: PlacementLetterCardProps) {
-  const handlePrintLetter = () => {
-    // // Trigger file download
-    // const fileUrl = "/placement-letter.docx"; // Local file path
-    // const anchor = document.createElement("a");
-    // anchor.href = fileUrl;
-    // anchor.download = `Placement_Letter_${matricNumber}.docx`;
-    // anchor.click();
-    // // Redirect to Telegram bot after a short delay
-    // setTimeout(() => {
-    // }, 1000);
-    // window.location.href = ;
-  };
+  // const handlePrintLetter = () => {
+  //   // // Trigger file download
+  //   const fileUrl = "/placement-letter.docx"; // Local file path
+  //   const anchor = document.createElement("a");
+  //   anchor.href = fileUrl;
+  //   anchor.download = `Placement_Letter_${matricNumber}.docx`;
+  //   anchor.click();
+  //   // Redirect to Telegram bot after a short delay
+  //   setTimeout(() => {
+  //   }, 1000);
+  //   window.location.href = ;
+  // };
 
   return (
     <Card className="bg-gray-blue border-none max-w-2xl mx-auto mt-8 overflow-hidden ">
@@ -84,7 +84,7 @@ export function PlacementLetterCard({
                 Print with Printeaze
               </a>
             </Button>
-            <Button
+            {/* <Button
               variant="outline"
               className="border-gray-600 text-gray-300 hover:text-white hover:bg-gray-700"
               asChild
@@ -93,14 +93,14 @@ export function PlacementLetterCard({
                 <ExternalLink className="mr-2 h-4 w-4" />
                 Learn more
               </Link>
-            </Button>
+            </Button> */}
           </div>
         </div>
 
-        <div className="flex items-center justify-between bg-[#232635] px-4 py-2 rounded-md text-sm">
+        {/* <div className="flex items-center justify-between bg-[#232635] px-4 py-2 rounded-md text-sm">
           <span className="text-gray-400">Cheaper prices</span>
           <span className="font-medium text-pink">20% Discount</span>
-        </div>
+        </div> */}
       </CardContent>
     </Card>
   );

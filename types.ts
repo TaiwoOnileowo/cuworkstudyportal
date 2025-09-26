@@ -1,4 +1,3 @@
-
 export interface StudentData {
   id: string;
   matricNumber: string;
@@ -72,4 +71,19 @@ export interface Spec {
   frontAndBack: boolean;
   binding: boolean;
   sizing: "fill" | "fit";
+}
+
+export interface StudentPlacementData {
+  matricNumber: string;
+  fullName: string;
+  program: string;
+  level: string;
+  placement: string;
+  recordId: string;
+}
+
+export interface PlacementLetter {
+  matricNo: string;
+  url: string;
+  fileName: string;
 }

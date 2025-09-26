@@ -96,11 +96,11 @@ export default function ProfilePage({ userId }: { userId: string }) {
       </Card>
 
       {/* Placement Letter Card with Printeaze */}
-      <PlacementLetterCard
+      {/* <PlacementLetterCard
         studentName={userData.fullName}
         matricNumber={userData.matricNumber}
         placementOffice={userData.placementOffice}
-      />
+      /> */}
     </div>
   );
 }

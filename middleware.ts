@@ -12,6 +12,8 @@ export async function middleware(req: NextRequest) {
     /^\/reset-password/,
     /^\/forgot-password/,
     /^\/api\/airtable/,
+    /^\/api\/uploadthing/,
+    /^\/placement/,
   ];
 
   // Check if the current path is unprotected

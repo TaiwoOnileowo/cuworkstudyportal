@@ -1,6 +1,6 @@
 import { addDays, format } from "date-fns";
 export const generateAttendanceDates = (
-  startDate: Date = new Date(2025, 2, 24)
+  startDate: Date = new Date(2025, 8, 29)
 ) => {
   return (week: number) => {
     // Calculate the start date for the given week

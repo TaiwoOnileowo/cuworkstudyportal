@@ -1,26 +1,26 @@
 import Image from "next/image";
 import { Button } from "./ui/button";
-import { ExternalLink, Printer } from "lucide-react";
+import { Download, ExternalLink, Printer } from "lucide-react";
 import Link from "next/link";
 
 const PrinteazeWidget = () => {
   const handlePrintNow = () => {
     // Trigger file download
-    const fileUrl = "/attendance-sheet.docx"; // Local file path
+    const fileUrl = "/attendance-sheet.pdf"; // Local file path
     const anchor = document.createElement("a");
     anchor.href = fileUrl;
-    anchor.download = "Work_Study_Attendance_Sheet.docx"; // Set a default name
+    anchor.download = "Work_Study_Attendance_Sheet.pdf"; // Set a default name
     anchor.click();
 
     // Redirect to Telegram bot after a short delay
-    setTimeout(() => {
-      window.location.href = "https://t.me/printeaze_bot?start=file-wsas";
-    }, 1000);
+    // setTimeout(() => {
+    //   window.location.href = "https://t.me/printeaze_bot?start=file-wsas";
+    // }, 1000);
   };
   return (
     <div className="mx-4 mb-6 overflow-hidden rounded-xl border border-pink/30 bg-gradient-to-br from-[#1a1d2c] to-[#2d2a3e] shadow-lg">
       <div className="p-4">
-        <div className="flex items-center  mb-3">
+        {/* <div className="flex items-center  mb-3">
           <div className="relative h-8 w-24">
             <Image
               src="/printeaze2.svg"
@@ -29,14 +29,12 @@ const PrinteazeWidget = () => {
               className="object-contain"
             />
           </div>
-        </div>
+        </div> */}
 
         <h3 className="text-white font-semibold mb-2">
-          Print Attendance Sheet
+          Download Attendance Sheet
         </h3>
-        <p className="text-gray-300 text-sm mb-3">
-          Get your attendance sheet delivered to your room!
-        </p>
+        <p className="text-gray-300 text-sm mb-3">One click download</p>
 
         <div className="flex space-x-2">
           <Button
@@ -44,11 +42,11 @@ const PrinteazeWidget = () => {
             size="sm"
             onClick={handlePrintNow}
           >
-            <Printer className="mr-1 h-4 w-4" />
-            Print Now
+            <Download className="mr-1 h-4 w-4" />
+            Download
           </Button>
 
-          <Button
+          {/* <Button
             variant="outline"
             size="sm"
             asChild
@@ -57,13 +55,13 @@ const PrinteazeWidget = () => {
             <Link href={"https://printeaze.com/"}>
               <ExternalLink className="h-4 w-4" />
             </Link>
-          </Button>
+          </Button> */}
         </div>
       </div>
-      <div className="bg-[#232635] px-4 py-2 text-xs text-gray-400 flex items-center justify-between">
+      {/* <div className="bg-[#232635] px-4 py-2 text-xs text-gray-400 flex items-center justify-between">
         <span>Cheaper prices</span>
         <span className="font-medium text-pink">20% OFF</span>
-      </div>
+      </div> */}
     </div>
   );
 };
