@@ -40,6 +40,21 @@ export async function getShortlistedStudents(): Promise<
   }
 }
 
+export async function updateApplicationStatus() {
+  const table = base("Applications");
+  const students = await getShortlistedStudents();
+  for await (const student of students) {
+    try {
+      await table.update(student.recordId, {
+        "Application Status": "Approved",
+      });
+      console.log(`Updated status for ${student.fullName}`);
+    } catch (error) {
+      console.error(`Error updating status for ${student.fullName}:`, error);
+    }
+  }
+}
+
 export async function updatePlacementLetters(
   placementLetters: PlacementLetter[]
 ): Promise<string[]> {

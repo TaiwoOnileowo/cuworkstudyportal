@@ -1,5 +1,6 @@
 "use client";
 
+import { updateApplicationStatus } from "@/lib/actions/airtable.action";
 import { generatePlacementLetters } from "@/lib/actions/mail-merge.action";
 import { useState } from "react";
 
@@ -23,14 +24,15 @@ export default function MailMergeInterface() {
     setResult(null);
 
     try {
-      const result = await generatePlacementLetters(templateUrl);
-      setResult(result);
+      const result = await updateApplicationStatus()
+      alert("Application statuses updated successfully.");
+      // setResult(result);
 
-      if (result.success) {
-        alert(`Mail merge completed! Generated ${result.processed} letters.`);
-      } else {
-        alert(`Mail merge failed: ${result.message}`);
-      }
+      // if (result.success) {
+      //   alert(`Mail merge completed! Generated ${result.processed} letters.`);
+      // } else {
+      //   alert(`Mail merge failed: ${result.message}`);
+      // }
     } catch (error) {
       alert(`Error: ${error}`);
     } finally {

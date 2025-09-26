@@ -6,7 +6,9 @@
     "dev": "next dev -p3009",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "type-check": "tsc --noEmit"
+
   },
   "dependencies": {
     "@hookform/resolvers": "^4.1.3",
