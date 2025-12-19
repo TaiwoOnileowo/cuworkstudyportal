@@ -25,6 +25,7 @@ export default function MailMergeInterface() {
 
     try {
       const result = await updateApplicationStatus()
+      // const result = await generatePlacementLetters(templateUrl);
       alert("Application statuses updated successfully.");
       // setResult(result);
 
