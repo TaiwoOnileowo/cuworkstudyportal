@@ -77,7 +77,7 @@ async function updateStudentAttendance(
       `Updating student ${studentId} with Week ${week} = ${hours} hours`
     );
 
-    base("Students").update(
+    base("Monthly records").update(
       [
         {
           id: studentId,

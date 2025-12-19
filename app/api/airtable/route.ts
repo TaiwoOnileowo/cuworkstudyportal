@@ -1,6 +1,5 @@
 import { comparePassword } from "@/utils/password";
 import Airtable from "airtable";
-import { Attachment } from "airtable/lib/attachment";
 import { NextResponse } from "next/server";
 
 // Initialize Airtable (in Node.js environment)
@@ -52,7 +51,7 @@ export async function POST(request: Request) {
 // Implementations of your functions
 async function getUserFromDb(email: string, password: string) {
   return new Promise((resolve, reject) => {
-    base("Students")
+    base("Monthly records")
       .select({
         filterByFormula: `AND({Email} = "${email}")`,
         maxRecords: 1,
@@ -102,7 +101,7 @@ async function fetchAttendanceData(recordId: string): Promise<any> {
 // Implement the other functions similarly
 async function fetchProfileData(studentId: string) {
   return new Promise((resolve, reject) => {
-    base("Students")
+    base("Monthly records")
       .select({
         filterByFormula: `{ID} = "${studentId}"`,
         maxRecords: 1,
@@ -188,7 +187,7 @@ async function changeProfileDetail(
 
 async function returnHasAccountNumber(id: string) {
   return new Promise<boolean>((resolve, reject) => {
-    base("Students")
+    base("Monthly records")
       .select({
         filterByFormula: `{ID} = "${id}"`,
         maxRecords: 1,

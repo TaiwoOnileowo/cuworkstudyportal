@@ -63,7 +63,7 @@ async function changePassword(
   const hashedPassword = await hashPassword(newPassword);
   return new Promise((resolve, reject) => {
     // Step 1: Find the record by email
-    base("Students")
+    base("Monthly records")
       .select({
         filterByFormula: `{Email} = "${email}"`,
         maxRecords: 1,
@@ -84,7 +84,7 @@ async function changePassword(
         const recordId = record.id;
 
         // Step 2: Update the password field
-        base("Students").update(
+        base("Monthly records").update(
           [
             {
               id: recordId,
