@@ -53,7 +53,7 @@ async function getUserFromDb(email: string, password: string) {
   return new Promise((resolve, reject) => {
     base("Monthly records")
       .select({
-        filterByFormula: `AND({Email} = "${email}")`,
+        filterByFormula: `AND({Email} = "${email}", {Password} != "")`,
         maxRecords: 1,
       })
       .firstPage(async (err, records) => {

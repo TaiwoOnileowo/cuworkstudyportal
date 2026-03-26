@@ -39,11 +39,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           let user = null;
           console.log(credentials, "credentials----");
 
-          const { email, password } = await signInSchema.parseAsync(
-            credentials
-          );
+          const { email, password } =
+            await signInSchema.parseAsync(credentials);
 
-          user = await getUserFromDb(email, password);
+          user = await getUserFromDb(email.trim(), password);
 
           if (!user) {
             throw new Error("Invalid email or password");
