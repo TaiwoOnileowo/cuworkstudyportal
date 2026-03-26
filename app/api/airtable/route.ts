@@ -67,6 +67,10 @@ async function getUserFromDb(email: string, password: string) {
         }
         const record = records[0];
         const hashedPassword = record.get("Password") as string;
+        if (!hashedPassword) {
+          resolve(null);
+          return;
+        }
         const isMatch = await comparePassword(password, hashedPassword);
         if (!isMatch) {
           resolve(null);
@@ -136,7 +140,7 @@ async function fetchProfileData(studentId: string) {
 async function changeProfileDetail(
   applicationId: string,
   newDetail: string,
-  type: "accountNumber" | "accountName"
+  type: "accountNumber" | "accountName",
 ) {
   return new Promise<void>((resolve, reject) => {
     if (!applicationId) {
@@ -160,7 +164,7 @@ async function changeProfileDetail(
             return;
           }
           resolve();
-        }
+        },
       );
     } else {
       base("Applications").update(
@@ -179,7 +183,7 @@ async function changeProfileDetail(
             return;
           }
           resolve();
-        }
+        },
       );
     }
   });

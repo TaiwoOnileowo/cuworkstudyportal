@@ -18,7 +18,7 @@ export default function MailMergeInterface() {
   const [result, setResult] = useState<MailMergeResult | null>(null);
 
   const templateUrl =
-    "https://bgtgwcwgeb.ufs.sh/f/cKw8gwOIuL9b12SFGHXjNrCvDHLx2XzidZGboc3m5FOlfPkY";
+    "https://cnl86i1ein.ufs.sh/f/lnnVrA5FGDasa77SnmSW7kioKgDqIj0PJeLYXC8wy319NtRm";
   const handleStartMailMerge = async () => {
     setIsProcessing(true);
     setResult(null);

@@ -80,6 +80,8 @@ export interface StudentPlacementData {
   level: string;
   placement: string;
   recordId: string;
+  applicationStatus?: string;
+  hasPlacementLetter?: boolean;
 }
 
 export interface PlacementLetter {

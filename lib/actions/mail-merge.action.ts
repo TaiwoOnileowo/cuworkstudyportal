@@ -36,6 +36,13 @@ export async function generatePlacementLetters(templateUrl: string) {
     for (let i = 0; i < students.length; i++) {
       const student = students[i];
 
+      if (student.hasPlacementLetter) {
+        console.log(
+          `Skipping ${student.fullName} — placement letter already exists.`
+        );
+        continue;
+      }
+
       try {
         console.log(
           `Processing ${i + 1}/${students.length}: ${student.fullName}`

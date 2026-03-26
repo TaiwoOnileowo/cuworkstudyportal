@@ -9,81 +9,28 @@ export async function getShortlistedStudents(): Promise<
   const table = base("Applications");
   const students: StudentPlacementData[] = [];
 
-  // const matricNumbers: string[] = [
-  //   "22AA030468",
-  //   "22AA030429",
-  //   "23AC032807",
-  //   "23CA033859",
-  //   "24AH034465",
-  //   "23CP033881",
-  //   "22AH030187",
-  //   "24AB034894",
-  //   "23AG032708",
-  //   "24PCG02869",
-  //   "23AH032367",
-  //   "23BB032523",
-  //   "23AH032382",
-  //   "23CN033777",
-  //   "23CC034012",
-  //   "22CM031504",
-  //   "23CI033246",
-  //   "23CI033245",
-  //   "22AH030202",
-  //   "23CN033809",
-  //   "23BE033078",
-  //   "22AA030484",
-  //   "23AH032355",
-  //   "23AF032926",
-  //   "23AB032738",
-  //   "23AK032423",
-  //   "23AH032363",
-  //   "22cg031832",
-  //   "23BE033017",
-  //   "23BE032980",
-  //   "22CM031420",
-  //   "23CI033206",
-  //   "23CN033748",
-  //   "23CN033799",
-  //   "23CN033779",
-  //   "24PCA02804",
-  //   "23BB032508",
-  //   "22BB030323",
-  //   "23CP033915",
-  //   "22ah030258",
-  //   "22CJ031108",
-  //   "24PCP02810",
-  // ];
-  const matricNumbers: string[] = [
-    "22AA030408",
-    "23CP033881",
-    "22AH030187",
-    "23AH032382",
-    "23BE033017",
-    "23BE032980",
-    "24CN035945"
-  ];
-  if (matricNumbers.length === 0) return students;
+  // if (matricNumbers.length === 0) return students;
 
   try {
     // Build a case-insensitive regex that matches any of the target matric numbers exactly
-    const escapeForRegex = (s: string) =>
-      s.replace(/[-\/\\^$*+?.()|[\]{}]/g, "\\$&");
-    const pattern = matricNumbers.map(escapeForRegex).join("|");
-    const formula = `REGEX_MATCH({Matric Number}, "(?i)^(${pattern})$")`;
+    // const escapeForRegex = (s: string) =>
+    //   s.replace(/[-\/\\^$*+?.()|[\]{}]/g, "\\$&");
+    // const pattern = matricNumbers.map(escapeForRegex).join("|");
+    // const formula = `REGEX_MATCH({Matric Number}, "(?i)^(${pattern})$")`;
+
+    // const records = await table
+    //   .select({
+    //     filterByFormula: formula,
+    //     fields: ["Full Name", "Program", "Matric Number", "Level", "Placement"],
+    //   })
+    //   .all();
 
     const records = await table
       .select({
-        filterByFormula: formula,
-        fields: ["Full Name", "Program", "Matric Number", "Level", "Placement"],
+        filterByFormula: `{Should Shortlist?} = "Yes"`,
+        fields: ["Full Name", "Program", "Matric Number", "Level", "Placement", "Placement Letter", "Application Status"],
       })
       .all();
-
-    // const records = await table
-    // .select({
-    //   filterByFormula: `{Should Shortlist?} = "Yes"`,
-    //   fields: ["Full Name", "Program", "Matric Number", "Level", "Placement"],
-    // })
-    // .all();
     for (const record of records) {
       const fields = record.fields as any;
       if (fields["Matric Number"]) {
@@ -94,18 +41,26 @@ export async function getShortlistedStudents(): Promise<
           program: (fields["Program"] as string) || "",
           level: (fields["Level"] as string) || "",
           placement: (fields["Placement"] as string) || "",
+          applicationStatus: (fields["Application Status"] as string) || "",
+          hasPlacementLetter:
+            Array.isArray(fields["Placement Letter"]) &&
+            fields["Placement Letter"].length > 0,
         });
+      } else {
+        console.warn(
+          `Record ${record.id} is missing a Matric Number, skipping.`,
+        );
       }
     }
 
     // Log any matric numbers that were not found
-    const foundSet = new Set(students.map((s) => s.matricNumber.toUpperCase()));
-    const missing = matricNumbers.filter((m) => !foundSet.has(m.toUpperCase()));
-    if (missing.length > 0) {
-      console.warn(`Missing ${missing.length} matric numbers:`, missing);
-    }
+    // const foundSet = new Set(students.map((s) => s.matricNumber.toUpperCase()));
+    // const missing = matricNumbers.filter((m) => !foundSet.has(m.toUpperCase()));
+    // if (missing.length > 0) {
+    //   console.warn(`Missing ${missing.length} matric numbers:`, missing);
+    // }
 
-    console.log(`Found ${students.length} students matching matric numbers`);
+    console.log(`Found ${students.length} students for mail merge.`);
     return students;
   } catch (error) {
     console.error("Error fetching students by matric numbers:", error);
@@ -117,6 +72,12 @@ export async function updateApplicationStatus() {
   const table = base("Applications");
   const students = await getShortlistedStudents();
   for await (const student of students) {
+    if (student.applicationStatus === "Approved") {
+      console.log(
+        `Skipping ${student.fullName} — application status already Approved.`,
+      );
+      continue;
+    }
     try {
       await table.update(student.recordId, {
         "Application Status": "Approved",
@@ -129,7 +90,7 @@ export async function updateApplicationStatus() {
 }
 
 export async function updatePlacementLetters(
-  placementLetters: PlacementLetter[]
+  placementLetters: PlacementLetter[],
 ): Promise<string[]> {
   const table = base("Applications");
   const updatedRecordIds: string[] = [];
