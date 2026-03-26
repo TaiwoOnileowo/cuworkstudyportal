@@ -58,7 +58,7 @@ export const signUpUser = async ({
 };
 async function changePassword(
   email: string,
-  newPassword: string
+  newPassword: string,
 ): Promise<void> {
   const hashedPassword = await hashPassword(newPassword);
   return new Promise((resolve, reject) => {
@@ -74,7 +74,7 @@ async function changePassword(
           reject(err);
           return;
         }
-        console.log(records, "records");
+        console.log(email, "email");
         if (!records || records.length === 0) {
           reject(new Error("User not found"));
           return;
@@ -100,7 +100,7 @@ async function changePassword(
               return;
             }
             resolve();
-          }
+          },
         );
       });
   });
